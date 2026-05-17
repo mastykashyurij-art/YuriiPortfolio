@@ -9,16 +9,35 @@ const Logo = () => (
 );
 
 const SplashScreen = ({ onComplete }: { onComplete: () => void, key?: string }) => {
+  const [progress, setProgress] = useState(0);
+
   useEffect(() => {
-    const timer = setTimeout(onComplete, 4000);
-    return () => clearTimeout(timer);
+    const duration = 4000; // 4 seconds
+    const interval = 40; // 40ms * 100 = 4000ms
+    
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(timer);
+          return 100;
+        }
+        return prev + 1;
+      });
+    }, interval);
+
+    const completionTimer = setTimeout(onComplete, duration);
+
+    return () => {
+      clearInterval(timer);
+      clearTimeout(completionTimer);
+    };
   }, [onComplete]);
 
   return (
     <motion.div 
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 1.2, ease: "easeInOut" } }}
-      className="fixed inset-0 z-[100] min-h-screen overflow-hidden bg-gradient-to-b from-[#3a1a00] via-black to-black"
+      className="fixed inset-0 z-[100] min-h-screen overflow-hidden bg-black flex items-center justify-center"
     >
       {/* Background Video */}
       <video
@@ -26,10 +45,29 @@ const SplashScreen = ({ onComplete }: { onComplete: () => void, key?: string }) 
         loop
         muted
         playsInline
-        className="absolute inset-0 w-full h-full object-cover z-0 opacity-50 grayscale-[0.2] pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover z-0 opacity-40 grayscale-[0.2] pointer-events-none"
       >
         <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_215831_c6a8989c-d716-4d8d-8745-e972a2eec711.mp4" type="video/mp4" />
       </video>
+
+      {/* Progress Counter */}
+      <div className="relative z-20 flex flex-col items-center">
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-mono text-white text-6xl sm:text-8xl md:text-9xl font-bold tracking-tighter"
+        >
+          {progress}<span className="text-2xl sm:text-4xl md:text-5xl opacity-40">%</span>
+        </motion.div>
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="mt-4 font-mono text-[10px] tracking-[0.5em] uppercase text-zinc-500 font-bold"
+        >
+          Initialising Digital World
+        </motion.div>
+      </div>
 
       {/* Cinematic Overlays */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] z-[5] opacity-30" />
